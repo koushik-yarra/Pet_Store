@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PetStore - Simple Test</title>
+</head>
+<body>
+    <h1>Welcome to PetStore!</h1>
+    <p>This is a simple test page to verify the application is working.</p>
+    <p>Current time: {{ current_time }}</p>
+    <p>Categories count: {{ categories.count }}</p>
+    <p>Pets count: {{ pets.count }}</p>
+    
+    <h2>Categories:</h2>
+    <ul>
+    {% for category in categories %}
+        <li>{{ category.name }} - {{ category.description }}</li>
+    {% empty %}
+        <li>No categories found</li>
+    {% endfor %}
+    </ul>
+    
+    <h2>Pets:</h2>
+    <ul>
+    {% for pet in pets %}
+        <li>{{ pet.name }} ({{ pet.breed }}) - ${{ pet.price }}</li>
+    {% empty %}
+        <li>No pets found</li>
+    {% endfor %}
+    </ul>
+    
+    <a href="/test/">Test API</a>
+</body>
+</html>

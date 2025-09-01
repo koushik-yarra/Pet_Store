@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}PetStore - Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="cart-header">
+    <div class="container">
+        <h1 class="page-title">Shopping Cart</h1>
+        <p class="page-subtitle">Review your selected pets and proceed to checkout</p>
+    </div>
+</div>
+
+<div class="cart-section">
+    <div class="container">
+        {% if cart.items.all %}
+        <div class="cart-content">
+            <div class="cart-items">
+                <h2>Cart Items ({{ cart.item_count }})</h2>
+                {% for item in cart.items.all %}
+                <div class="cart-item" data-item-id="{{ item.id }}">
+                    <div class="cart-item-image">
+                        <img src="{{ item.pet.image.url }}" alt="{{ item.pet.name }}">
+                    </div>
+                    <div class="cart-item-details">
+                        <h3>{{ item.pet.name }}</h3>
+                        <p class="breed">{{ item.pet.breed }}</p>
+                        <p class="age">{{ item.pet.age }} years old</p>
+                        <p class="category">{{ item.pet.category.name }}</p>
+                    </div>
+                    <div class="cart-item-price">
+                        <span class="price">${{ item.pet.price }}</span>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <label for="quantity-{{ item.id }}">Qty:</label>
+                        <input type="number" id="quantity-{{ item.id }}" value="{{ item.quantity }}" min="1" max="10" class="quantity-input">
+                    </div>
+                    <div class="cart-item-total">
+                        <span class="total">${{ item.total_price }}</span>
+                    </div>
+                    <div class="cart-item-actions">
+                        <button class="btn btn-danger remove-item-btn" data-item-id="{{ item.id }}">
+                            <i class="fas fa-trash"></i>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                <div class="summary-item">
+                    <span>Subtotal:</span>
+                    <span>${{ cart.total_price }}</span>
+                </div>
+                <div class="summary-item">
+                    <span>Delivery Fee:</span>
+                    <span>$25.00</span>
+                </div>
+                <div class="summary-item total">
+                    <span>Total:</span>
+                    <span>${{ cart.total_price|add:25 }}</span>
+                </div>
+                
+                <div class="cart-actions">
+                    <a href="{% url 'checkout' %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-credit-card"></i>
+                        Proceed to Checkout
+                    </a>
+                    <a href="{% url 'explore_pets' %}" class="btn btn-outline">
+                        <i class="fas fa-paw"></i>
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added any pets to your cart yet.</p>
+            <a href="{% url 'explore_pets' %}" class="btn btn-primary btn-large">
+                <i class="fas fa-paw"></i>
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quantityInputs = document.querySelectorAll('.quantity-input');
+    const removeBtns = document.querySelectorAll('.remove-item-btn');
+    
+    // Handle quantity changes
+    quantityInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const itemId = this.id.replace('quantity-', '');
+            const quantity = this.value;
+            updateQuantity(itemId, quantity);
+        });
+    });
+    
+    // Handle remove item
+    removeBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            removeItem(itemId);
+        });
+    });
+    
+    function updateQuantity(itemId, quantity) {
+        // You can implement quantity update API call here
+        console.log(`Updating item ${itemId} to quantity ${quantity}`);
+        // For now, just reload the page to reflect changes
+        location.reload();
+    }
+    
+    function removeItem(itemId) {
+        if (confirm('Are you sure you want to remove this pet from your cart?')) {
+            fetch('/api/cart/remove_item/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    item_id: itemId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    // Remove the item from DOM
+                    const cartItem = document.querySelector(`[data-item-id="${itemId}"]`);
+                    if (cartItem) {
+                        cartItem.remove();
+                        // Reload to update totals
+                        location.reload();
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error removing item from cart');
+            });
+        }
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

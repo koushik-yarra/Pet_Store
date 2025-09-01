@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}PetStore - {{ pet.name }}{% endblock %}
+
+{% block content %}
+<div class="pet-detail-header">
+    <div class="container">
+        <div class="pet-breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'explore_pets' %}">Explore</a>
+            <span>/</span>
+            <a href="{% url 'category_pets' pet.category.name %}">{{ pet.category.name }}</a>
+            <span>/</span>
+            <span>{{ pet.name }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="pet-detail-section">
+    <div class="container">
+        <div class="pet-detail-grid">
+            <div class="pet-image-detail">
+                <img src="{{ pet.image.url }}" alt="{{ pet.name }}">
+            </div>
+            
+            <div class="pet-info-detail">
+                <h1 class="pet-name">{{ pet.name }}</h1>
+                <p class="pet-breed">{{ pet.breed }}</p>
+                
+                <div class="pet-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-birthday-cake"></i>
+                        <span>{{ pet.age }} years old</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-tag"></i>
+                        <span>{{ pet.category.name }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-heart"></i>
+                        <span>Available for Adoption</span>
+                    </div>
+                </div>
+                
+                <div class="pet-price-detail">
+                    <span class="price-label">Adoption Fee:</span>
+                    <span class="price-amount">${{ pet.price }}</span>
+                </div>
+                
+                <div class="pet-description-detail">
+                    <h3>About {{ pet.name }}</h3>
+                    <p>{{ pet.description }}</p>
+                </div>
+                
+                <div class="pet-actions-detail">
+                    {% if user.is_authenticated %}
+                        <button class="btn btn-primary btn-large add-to-cart-detail" data-pet-id="{{ pet.id }}">
+                            <i class="fas fa-cart-plus"></i>
+                            Add to Cart
+                        </button>
+                        <a href="{% url 'cart' %}" class="btn btn-outline btn-large">
+                            <i class="fas fa-shopping-cart"></i>
+                            View Cart
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-large">
+                            <i class="fas fa-heart"></i>
+                            Login to Adopt
+                        </a>
+                        <a href="{% url 'signup' %}" class="btn btn-outline btn-large">
+                            <i class="fas fa-user-plus"></i>
+                            Create Account
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="pet-features">
+    <div class="container">
+        <h2>What's Included</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <i class="fas fa-syringe"></i>
+                <h3>Vaccinations</h3>
+                <p>All necessary vaccinations are up to date</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-stethoscope"></i>
+                <h3>Health Check</h3>
+                <p>Comprehensive health examination completed</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-home"></i>
+                <h3>Home Delivery</h3>
+                <p>Safe and comfortable delivery to your home</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-phone"></i>
+                <h3>Support</h3>
+                <p>Ongoing support and guidance after adoption</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="adoption-cta">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Welcome {{ pet.name }} Home?</h2>
+            <p>This adorable {{ pet.category.name|lower }} is waiting for a loving family like yours.</p>
+            {% if user.is_authenticated %}
+                <div class="cta-buttons">
+                    <button class="btn btn-primary btn-large add-to-cart-cta" data-pet-id="{{ pet.id }}">
+                        <i class="fas fa-heart"></i>
+                        Adopt {{ pet.name }}
+                    </button>
+                    <a href="{% url 'cart' %}" class="btn btn-outline btn-large">
+                        <i class="fas fa-shopping-cart"></i>
+                        View Cart
+                    </a>
+                </div>
+            {% else %}
+                <div class="cta-buttons">
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-large">
+                        <i class="fas fa-heart"></i>
+                        Login to Adopt
+                    </a>
+                    <a href="{% url 'signup' %}" class="btn btn-outline btn-large">
+                        <i class="fas fa-user-plus"></i>
+                        Create Account
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addToCartBtns = document.querySelectorAll('.add-to-cart-detail, .add-to-cart-cta');
+    
+    addToCartBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const petId = this.dataset.petId;
+            addToCart(petId);
+        });
+    });
+    
+    function addToCart(petId) {
+        fetch('/api/cart/add_item/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                pet_id: petId,
+                quantity: 1
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+            } else {
+                alert('Pet added to cart successfully!');
+                // Redirect to cart or show success message
+                setTimeout(() => {
+                    window.location.href = '/cart/';
+                }, 1000);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error adding pet to cart');
+        });
+    }
+    
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}

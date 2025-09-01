@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}PetStore - Explore Pets{% endblock %}
+
+{% block content %}
+<div class="explore-header">
+    <div class="container">
+        <h1 class="page-title">Explore Our Pet Categories</h1>
+        <p class="page-subtitle">Choose from our wide selection of adorable pets</p>
+    </div>
+</div>
+
+<div class="explore-section">
+    <div class="container">
+        <div class="categories-grid-large">
+            {% for category in categories %}
+            <div class="category-card-large">
+                <div class="category-image-large">
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                </div>
+                <div class="category-content-large">
+                    <h2>{{ category.name }}</h2>
+                    <p>{{ category.description }}</p>
+                    <div class="category-actions">
+                        <a href="{% url 'category_pets' category.name %}" class="btn btn-primary btn-large">
+                            <i class="fas fa-eye"></i>
+                            View {{ category.name }}
+                        </a>
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'account_login' %}" class="btn btn-outline">
+                                <i class="fas fa-heart"></i>
+                                Login to Adopt
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="adoption-info">
+    <div class="container">
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-heart"></i>
+                <h3>Adoption Process</h3>
+                <p>Simple and straightforward adoption process to bring your new friend home.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Health Guarantee</h3>
+                <p>All our pets come with health checks and vaccination records.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-home"></i>
+                <h3>Home Delivery</h3>
+                <p>We'll safely deliver your new pet to your doorstep.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-phone"></i>
+                <h3>24/7 Support</h3>
+                <p>Our team is always here to help with any questions or concerns.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

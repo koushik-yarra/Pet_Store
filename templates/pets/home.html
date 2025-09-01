@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}PetStore - Home{% endblock %}
+
+{% block content %}
+<div class="hero-section" style="background-image: url('/media/wallpaper.png');">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <h1 class="hero-title">Find Your Perfect Pet Companion</h1>
+            <p class="hero-subtitle">Discover adorable dogs, cats, rabbits and more waiting for their forever home</p>
+            <div class="hero-buttons">
+                <a href="{% url 'explore_pets' %}" class="btn btn-primary btn-large">
+                    <i class="fas fa-paw"></i>
+                    Explore Pets
+                </a>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'account_login' %}" class="btn btn-secondary btn-large">
+                        <i class="fas fa-user"></i>
+                        Login to Adopt
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="featured-section">
+    <div class="container">
+        <h2 class="section-title">Featured Pet Categories</h2>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <div class="category-card">
+                <div class="category-image">
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                </div>
+                <div class="category-content">
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.description }}</p>
+                    <a href="{% url 'category_pets' category.name %}" class="btn btn-outline">
+                        View {{ category.name }}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="recent-pets-section">
+    <div class="container">
+        <h2 class="section-title">Recently Added Pets</h2>
+        <div class="pets-grid">
+            {% for pet in pets %}
+            <div class="pet-card">
+                <div class="pet-image">
+                    <img src="{{ pet.image.url }}" alt="{{ pet.name }}">
+                </div>
+                <div class="pet-content">
+                    <h3>{{ pet.name }}</h3>
+                    <p class="pet-breed">{{ pet.breed }}</p>
+                    <p class="pet-age">{{ pet.age }} years old</p>
+                    <p class="pet-price">${{ pet.price }}</p>
+                    <a href="{% url 'pet_detail' pet.id %}" class="btn btn-primary">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Ready to Meet Your New Best Friend?</h2>
+            <p>Join thousands of happy pet owners who found their perfect companion at PetStore</p>
+            <a href="{% url 'explore_pets' %}" class="btn btn-primary btn-large">
+                Start Your Search
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
