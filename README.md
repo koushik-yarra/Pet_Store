@@ -1,11 +1,11 @@
 # PetStore - Your Perfect Pet Companion
 
-A modern, full-featured pet adoption web application built with Django, featuring a beautiful frontend, RESTful APIs, and Google OAuth authentication.
+A modern, full-featured pet adoption web application built with Django, featuring a beautiful frontend and RESTful APIs.
 
 ## Features
 
 - 🏠 **Beautiful Homepage** - Features wallpaper.png background with explore pets option
-- 🔐 **Authentication** - Google OAuth integration with JWT tokens
+- 🔐 **Authentication** - Secure user registration and login
 - 🐕 **Pet Categories** - Dogs, Cats, and Rabbits with random pricing
 - 🛒 **Shopping Cart** - Add pets to cart with quantity management
 - 💳 **Checkout System** - Complete payment and shipping information
@@ -20,8 +20,7 @@ A modern, full-featured pet adoption web application built with Django, featurin
 - **Django 4.2.7** - Web framework
 - **Django REST Framework** - API development
 - **SQLite3** - Database (easily switchable to PostgreSQL/MySQL)
-- **JWT Authentication** - Secure token-based auth
-- **Google OAuth** - Social authentication via django-allauth
+- **Session Authentication** - Secure user registration and login
 
 ### Frontend
 - **HTML5** - Semantic markup
@@ -99,8 +98,6 @@ Create a `.env` file in the root directory:
 ```env
 SECRET_KEY=your-secret-key-here
 DEBUG=True
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
 ```
 
 ### Step 5: Database Setup
@@ -125,17 +122,6 @@ python manage.py runserver
 ```
 
 Visit `http://127.0.0.1:8000/` to see your application!
-
-## Google OAuth Setup
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a new project or select existing one
-3. Enable Google+ API
-4. Go to Credentials → Create Credentials → OAuth 2.0 Client ID
-5. Add authorized redirect URIs:
-   - `http://localhost:8000/accounts/google/login/callback/`
-   - `http://127.0.0.1:8000/accounts/google/login/callback/`
-6. Copy Client ID and Client Secret to your `.env` file
 
 ## API Endpoints
 
@@ -166,8 +152,9 @@ Visit `http://127.0.0.1:8000/` to see your application!
 1. **Browse Pets** - Visit the homepage to see featured pets
 2. **Explore Categories** - Click "Explore Pets" to browse by category
 3. **View Details** - Click on any pet to see detailed information
-4. **Add to Cart** - Login and add pets to your shopping cart
-5. **Checkout** - Complete the adoption process with payment
+4. **Sign Up** - Register with your email, first name, and last name
+5. **Add to Cart** - Login and add pets to your shopping cart
+6. **Checkout** - Complete the adoption process with payment
 
 ### For Administrators
 1. **Access Admin** - Visit `/admin/` and login with superuser credentials
@@ -207,8 +194,6 @@ SECRET_KEY=your-production-secret-key
 DEBUG=False
 ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 DATABASE_URL=postgresql://user:password@host:port/dbname
-GOOGLE_CLIENT_ID=your-production-google-client-id
-GOOGLE_CLIENT_SECRET=your-production-google-client-secret
 ```
 
 ## Contributing
